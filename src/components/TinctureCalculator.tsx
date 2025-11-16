@@ -22,7 +22,7 @@ const OZ_TO_GRAMS = 28.3495;
 
 const TinctureCalculator = () => {
   const [ratio, setRatio] = useState<Ratio>("1:5");
-  const [herbWeight, setHerbWeight] = useState<string>("67");
+  const [herbWeight, setHerbWeight] = useState<string>("");
   const [weightUnit, setWeightUnit] = useState<WeightUnit>("g");
   const [ingredients, setIngredients] = useState<Ingredient[]>([
     { name: "Alcohol", enabled: true, percentage: 100, locked: false },
@@ -119,118 +119,91 @@ const TinctureCalculator = () => {
   const hasEnabledIngredients = ingredients.some(ing => ing.enabled);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background p-4 md:p-8">
-      <div className="max-w-4xl mx-auto">
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-3 mb-3">
-            <Droplets className="w-10 h-10 text-primary" />
-            <h1 className="text-4xl md:text-5xl font-bold text-foreground">
-              Tincture Ratio Calculator
+    <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background p-4">
+      <div className="max-w-2xl mx-auto">
+        <div className="text-center mb-4">
+          <div className="flex items-center justify-center gap-2 mb-2">
+            <Droplets className="w-8 h-8 text-primary" />
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground">
+              Tincture Calculator
             </h1>
           </div>
-          <p className="text-muted-foreground text-lg">
-            Calculate precise ingredient volumes for herbal tinctures
-          </p>
         </div>
 
-        <div className="space-y-6">
-          {/* Herb Weight Section */}
+        <div className="space-y-4">
+          {/* Compact Input Section */}
           <Card className="border-2 hover:border-primary/50 transition-colors">
-            <CardHeader>
-              <CardTitle className="text-2xl">Herb Weight</CardTitle>
-              <CardDescription>Enter the weight of your herb material</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="herbWeight">Weight</Label>
+            <CardContent className="pt-4 space-y-3">
+              <div className="flex items-end gap-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="herbWeight" className="text-sm">Herb Weight</Label>
                   <Input
                     id="herbWeight"
                     type="number"
                     value={herbWeight}
                     onChange={(e) => setHerbWeight(e.target.value)}
                     placeholder="67"
-                    className="text-lg"
+                    className="w-24"
                   />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="weightUnit">Unit</Label>
-                  <Select value={weightUnit} onValueChange={(value: WeightUnit) => setWeightUnit(value)}>
-                    <SelectTrigger id="weightUnit" className="text-lg">
+                <Select value={weightUnit} onValueChange={(value: WeightUnit) => setWeightUnit(value)}>
+                  <SelectTrigger className="w-28">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="g">Grams</SelectItem>
+                    <SelectItem value="oz">Ounces</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              
+              {weightUnit === "oz" && getHerbWeightInGrams() > 0 && (
+                <div className="text-xs text-muted-foreground">
+                  = {getHerbWeightInGrams().toFixed(2)} grams
+                </div>
+              )}
+
+              <div className="flex items-end gap-2">
+                <div className="space-y-1.5 flex-1">
+                  <Label htmlFor="ratio" className="text-sm">Tincture Ratio</Label>
+                  <Select value={ratio} onValueChange={(value: Ratio) => setRatio(value)}>
+                    <SelectTrigger id="ratio">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="g">Grams (g)</SelectItem>
-                      <SelectItem value="oz">Ounces (oz)</SelectItem>
+                      {RATIOS.map((r) => (
+                        <SelectItem key={r} value={r}>
+                          {r}
+                        </SelectItem>
+                      ))}
                     </SelectContent>
                   </Select>
                 </div>
               </div>
-              {weightUnit === "oz" && (
-                <div className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
-                  Converted: {getHerbWeightInGrams().toFixed(2)} grams
-                </div>
-              )}
             </CardContent>
           </Card>
 
-          {/* Ratio Section */}
-          <Card className="border-2 hover:border-primary/50 transition-colors">
-            <CardHeader>
-              <CardTitle className="text-2xl">Tincture Ratio</CardTitle>
-              <CardDescription>Select the herb to solvent ratio (weight : volume)</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <Label htmlFor="ratio">Ratio</Label>
-                <Select value={ratio} onValueChange={(value: Ratio) => setRatio(value)}>
-                  <SelectTrigger id="ratio" className="text-lg">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {RATIOS.map((r) => (
-                      <SelectItem key={r} value={r}>
-                        {r}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Total Volume */}
+          {/* Results Card */}
           <Card className="border-2 border-primary bg-primary/5">
-            <CardHeader>
-              <CardTitle className="text-2xl">Total Volume</CardTitle>
-              <CardDescription>Calculated extraction volume</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="text-4xl font-bold text-primary">
-                {totalVolume.toFixed(2)} mL
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Ingredients Breakdown */}
-          <Card className="border-2 hover:border-primary/50 transition-colors">
-            <CardHeader>
-              <CardTitle className="text-2xl">Ingredient Breakdown</CardTitle>
-              <CardDescription>
-                Select ingredients and adjust percentages (must total 100%)
-              </CardDescription>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg">Total Volume</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              {ingredients.map((ingredient, index) => (
-                <div
-                  key={ingredient.name}
-                  className={`grid grid-cols-1 md:grid-cols-12 gap-4 p-4 rounded-lg border-2 transition-all ${
-                    ingredient.enabled
-                      ? "bg-primary/5 border-primary/30"
-                      : "bg-muted/30 border-border"
-                  }`}
-                >
-                  <div className="md:col-span-3 flex items-center space-x-3">
+              <div className="text-3xl font-bold text-primary">
+                {totalVolume.toFixed(2)} mL
+              </div>
+
+              <div className="border-t border-border pt-3">
+                <h3 className="text-sm font-semibold mb-3 text-foreground">Ingredient Breakdown</h3>
+                {ingredients.map((ingredient, index) => (
+                  <div
+                    key={ingredient.name}
+                    className={`grid grid-cols-[auto_1fr_auto] gap-3 items-center p-2 rounded border transition-all ${
+                      ingredient.enabled
+                        ? "bg-background border-primary/30"
+                        : "bg-muted/30 border-border opacity-60"
+                    }`}
+                  >
                     <Checkbox
                       checked={ingredient.enabled}
                       onCheckedChange={() => handleToggleIngredient(index)}
@@ -238,65 +211,58 @@ const TinctureCalculator = () => {
                     />
                     <Label
                       htmlFor={`ingredient-${index}`}
-                      className="text-base font-semibold cursor-pointer"
+                      className="text-sm font-medium cursor-pointer"
                     >
                       {ingredient.name}
                     </Label>
-                  </div>
-                  
-                  <div className="md:col-span-4 space-y-1">
-                    <Label className="text-xs text-muted-foreground">Percentage</Label>
+                    
                     <div className="flex items-center gap-2">
                       <Input
                         type="number"
-                        value={ingredient.percentage.toFixed(1)}
+                        value={Math.round(ingredient.percentage)}
                         onChange={(e) => handlePercentageChange(index, e.target.value)}
                         disabled={!ingredient.enabled}
-                        className={ingredient.locked ? "font-bold" : ""}
+                        className={`w-16 h-8 text-sm ${ingredient.locked ? "font-bold" : ""}`}
                         min="0"
                         max="100"
-                        step="0.1"
+                        step="1"
                       />
-                      <span className="text-muted-foreground">%</span>
+                      <span className="text-xs text-muted-foreground w-6">%</span>
+                      <span className="text-sm font-semibold text-primary w-20 text-right">
+                        {((totalVolume * ingredient.percentage) / 100).toFixed(1)} mL
+                      </span>
                     </div>
                   </div>
+                ))}
 
-                  <div className="md:col-span-5 space-y-1">
-                    <Label className="text-xs text-muted-foreground">Volume</Label>
-                    <div className="text-2xl font-bold text-primary">
-                      {((totalVolume * ingredient.percentage) / 100).toFixed(2)} mL
-                    </div>
-                  </div>
+                {/* Validation Warnings */}
+                <div className="space-y-2 pt-2">
+                  {totalPercentage > 100 && (
+                    <Alert variant="destructive" className="py-2">
+                      <AlertCircle className="h-3 w-3" />
+                      <AlertDescription className="text-xs">
+                        Total: {Math.round(totalPercentage)}% - must equal 100%
+                      </AlertDescription>
+                    </Alert>
+                  )}
+                  
+                  {!hasEnabledIngredients && totalVolume > 0 && (
+                    <Alert variant="destructive" className="py-2">
+                      <AlertCircle className="h-3 w-3" />
+                      <AlertDescription className="text-xs">
+                        Select at least one ingredient
+                      </AlertDescription>
+                    </Alert>
+                  )}
+
+                  {hasEnabledIngredients && Math.abs(totalPercentage - 100) < 0.01 && (
+                    <Alert className="border-primary bg-primary/5 py-2">
+                      <AlertDescription className="text-primary font-semibold text-xs">
+                        ✓ Total: {Math.round(totalPercentage)}%
+                      </AlertDescription>
+                    </Alert>
+                  )}
                 </div>
-              ))}
-
-              {/* Validation Warnings */}
-              <div className="space-y-2 pt-4">
-                {totalPercentage > 100 && (
-                  <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertDescription>
-                      Total percentage is {totalPercentage.toFixed(1)}% - it must equal 100%
-                    </AlertDescription>
-                  </Alert>
-                )}
-                
-                {!hasEnabledIngredients && totalVolume > 0 && (
-                  <Alert variant="destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    <AlertDescription>
-                      No ingredients selected. Please select at least one ingredient.
-                    </AlertDescription>
-                  </Alert>
-                )}
-
-                {hasEnabledIngredients && Math.abs(totalPercentage - 100) < 0.01 && (
-                  <Alert className="border-primary bg-primary/5">
-                    <AlertDescription className="text-primary font-semibold">
-                      ✓ Total percentage: {totalPercentage.toFixed(1)}%
-                    </AlertDescription>
-                  </Alert>
-                )}
               </div>
             </CardContent>
           </Card>
