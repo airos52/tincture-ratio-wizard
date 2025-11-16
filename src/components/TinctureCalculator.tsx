@@ -255,10 +255,8 @@ const TinctureCalculator = () => {
                 {ingredients.map((ingredient, index) => (
                   <div
                     key={ingredient.name}
-                    className={`flex items-center gap-2 p-2 rounded border transition-all ${
-                      ingredient.enabled
-                        ? "bg-background border-primary/30"
-                        : "bg-muted/30 border-border opacity-60"
+                    className={`flex items-center gap-2 p-2 rounded border border-border/10 transition-all ${
+                      ingredient.enabled ? "bg-background" : "bg-muted/30 opacity-60"
                     }`}
                   >
                     <Checkbox
@@ -269,7 +267,7 @@ const TinctureCalculator = () => {
                     />
                     <Label
                       htmlFor={`ingredient-${index}`}
-                      className="text-sm font-medium cursor-pointer flex-1 min-w-0 max-w-[80px] md:max-w-none"
+                      className="text-sm font-medium cursor-pointer flex-1 min-w-0 max-w-none"
                     >
                       {ingredient.name}
                     </Label>
