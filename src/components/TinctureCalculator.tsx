@@ -255,7 +255,7 @@ const TinctureCalculator = () => {
                 {ingredients.map((ingredient, index) => (
                   <div
                     key={ingredient.name}
-                    className={`flex items-center gap-2 p-2 rounded border transition-all ${
+                    className={`flex items-center p-2 rounded border transition-all ${
                       ingredient.enabled
                         ? "bg-background border-primary/30"
                         : "bg-muted/30 border-border opacity-60"
@@ -265,31 +265,31 @@ const TinctureCalculator = () => {
                       checked={ingredient.enabled}
                       onCheckedChange={() => handleToggleIngredient(index)}
                       id={`ingredient-${index}`}
-                      className="flex-shrink-0"
+                      className="mr-2 flex-shrink-0"
                     />
                     <Label
                       htmlFor={`ingredient-${index}`}
-                      className="text-sm font-medium cursor-pointer flex-1 min-w-0 max-w-[80px] md:max-w-none"
+                      className="text-sm font-medium cursor-pointer flex-shrink-0 pr-2"
                     >
                       {ingredient.name}
                     </Label>
                     
-                    <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-1 flex-1 justify-end min-w-0">
                       <Input
                         type="number"
                         value={Math.round(ingredient.percentage)}
                         onChange={(e) => handlePercentageChange(index, e.target.value)}
                         disabled={!ingredient.enabled}
-                        className={`w-16 md:w-20 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
+                        className={`w-14 h-8 text-sm text-right flex-shrink-0 ${ingredient.locked ? "font-bold" : ""}`}
                         min="0"
                         max="100"
                         step="1"
                       />
-                      <span className="text-xs text-muted-foreground w-3 text-left flex-shrink-0">%</span>
-                      <span className="text-sm font-semibold text-primary w-[68px] md:w-[72px] text-right flex-shrink-0">
+                      <span className="text-xs text-muted-foreground flex-shrink-0">%</span>
+                      <span className="text-sm font-semibold text-primary text-right flex-shrink-0 w-14">
                         {convertVolume((totalVolume * ingredient.percentage) / 100).toFixed(2)}
                       </span>
-                      <span className="text-xs text-muted-foreground w-8 text-left flex-shrink-0">{volumeUnit}</span>
+                      <span className="text-xs text-muted-foreground flex-shrink-0">{volumeUnit}</span>
                     </div>
                   </div>
                 ))}
