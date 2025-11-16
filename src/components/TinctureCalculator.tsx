@@ -274,13 +274,13 @@ const TinctureCalculator = () => {
                       {ingredient.name}
                     </Label>
                     
-                    <div className="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
                       <Input
                         type="number"
                         value={Math.round(ingredient.percentage)}
                         onChange={(e) => handlePercentageChange(index, e.target.value)}
                         disabled={!ingredient.enabled}
-                        className={`w-16 md:w-14 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
+                        className={`w-16 md:w-20 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
                         min="0"
                         max="100"
                         step="1"
