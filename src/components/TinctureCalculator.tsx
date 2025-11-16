@@ -255,39 +255,46 @@ const TinctureCalculator = () => {
                 {ingredients.map((ingredient, index) => (
                   <div
                     key={ingredient.name}
-                    className={`flex items-center gap-2 p-2 rounded border border-border/10 transition-all ${
-                      ingredient.enabled ? "bg-background" : "bg-muted/30 opacity-60"
+                    className={`flex flex-col md:flex-row md:items-center gap-2 p-2 rounded transition-all ${
+                      ingredient.enabled
+                        ? "bg-background border border-primary/20"
+                        : "bg-muted/30 border border-border opacity-60"
                     }`}
                   >
-                    <Checkbox
-                      checked={ingredient.enabled}
-                      onCheckedChange={() => handleToggleIngredient(index)}
-                      id={`ingredient-${index}`}
-                      className="flex-shrink-0"
-                    />
-                    <Label
-                      htmlFor={`ingredient-${index}`}
-                      className="text-sm font-medium cursor-pointer flex-1 min-w-0 max-w-none"
-                    >
-                      {ingredient.name}
-                    </Label>
-                    
-                    <div className="flex items-center gap-1 md:gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-2 flex-1">
+                      <Checkbox
+                        checked={ingredient.enabled}
+                        onCheckedChange={() => handleToggleIngredient(index)}
+                        id={`ingredient-${index}`}
+                        className="flex-shrink-0"
+                      />
+                      <Label
+                        htmlFor={`ingredient-${index}`}
+                        className="text-sm font-medium cursor-pointer flex-1"
+                      >
+                        {ingredient.name}
+                      </Label>
+                    </div>
+
+                    {/* RIGHT SIDE — percentage + output */}
+                    <div className="flex items-center gap-2 md:gap-3 flex-wrap md:flex-nowrap justify-end">
                       <Input
                         type="number"
                         value={Math.round(ingredient.percentage)}
                         onChange={(e) => handlePercentageChange(index, e.target.value)}
                         disabled={!ingredient.enabled}
-                        className={`w-16 md:w-20 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
+                        className={`w-16 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
                         min="0"
                         max="100"
                         step="1"
                       />
-                      <span className="text-xs text-muted-foreground w-3 text-left flex-shrink-0">%</span>
-                      <span className="text-sm font-semibold text-primary w-[68px] md:w-[72px] text-right flex-shrink-0">
+                      <span className="text-xs text-muted-foreground">% </span>
+
+                      <span className="text-sm font-semibold text-primary w-16 text-right">
                         {convertVolume((totalVolume * ingredient.percentage) / 100).toFixed(2)}
                       </span>
-                      <span className="text-xs text-muted-foreground w-8 text-left flex-shrink-0">{volumeUnit}</span>
+
+                      <span className="text-xs text-muted-foreground">{volumeUnit}</span>
                     </div>
                   </div>
                 ))}
