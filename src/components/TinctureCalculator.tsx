@@ -163,7 +163,7 @@ const TinctureCalculator = () => {
           }
         }
       `}</style>
-      <div className="max-w-2xl mx-auto">
+      <div className="max-w-2xl mx-auto px-2 md:px-0">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Droplets className="w-8 h-8 text-primary" />
@@ -269,24 +269,24 @@ const TinctureCalculator = () => {
                     />
                     <Label
                       htmlFor={`ingredient-${index}`}
-                      className="text-sm font-medium cursor-pointer flex-1 min-w-0"
+                      className="text-sm font-medium cursor-pointer flex-1 min-w-0 max-w-[80px] md:max-w-none"
                     >
                       {ingredient.name}
                     </Label>
                     
-                    <div className="flex items-center gap-2 flex-shrink-0">
+                    <div className="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
                       <Input
                         type="number"
                         value={Math.round(ingredient.percentage)}
                         onChange={(e) => handlePercentageChange(index, e.target.value)}
                         disabled={!ingredient.enabled}
-                        className={`w-14 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
+                        className={`w-16 md:w-14 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
                         min="0"
                         max="100"
                         step="1"
                       />
-                      <span className="text-xs text-muted-foreground w-4 text-center flex-shrink-0">%</span>
-                      <span className="text-sm font-semibold text-primary w-[72px] text-right flex-shrink-0">
+                      <span className="text-xs text-muted-foreground w-3 text-left flex-shrink-0">%</span>
+                      <span className="text-sm font-semibold text-primary w-[68px] md:w-[72px] text-right flex-shrink-0">
                         {convertVolume((totalVolume * ingredient.percentage) / 100).toFixed(2)}
                       </span>
                       <span className="text-xs text-muted-foreground w-8 text-left flex-shrink-0">{volumeUnit}</span>
