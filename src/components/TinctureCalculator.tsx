@@ -5,7 +5,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertCircle, Droplets } from "lucide-react";
+import { AlertCircle, Droplets, Printer } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 type WeightUnit = "g" | "oz";
 type VolumeUnit = "mL" | "fl oz";
@@ -134,19 +135,49 @@ const TinctureCalculator = () => {
     return volumeUnit === "fl oz" ? mL * ML_TO_FLOZ : mL;
   };
 
+  const handlePrint = () => {
+    window.print();
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background p-4">
+      <style>{`
+        @media print {
+          body * {
+            visibility: hidden;
+          }
+          .print-area, .print-area * {
+            visibility: visible;
+          }
+          .print-area {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+          }
+          .no-print {
+            display: none !important;
+          }
+          .print-area {
+            background: white !important;
+          }
+        }
+      `}</style>
       <div className="max-w-2xl mx-auto">
-        <div className="text-center mb-4">
-          <div className="flex items-center justify-center gap-2 mb-2">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center gap-2">
             <Droplets className="w-8 h-8 text-primary" />
             <h1 className="text-2xl md:text-3xl font-bold text-foreground">
               Tincture Calculator
             </h1>
           </div>
+          <Button onClick={handlePrint} variant="outline" size="sm" className="no-print gap-2">
+            <Printer className="w-4 h-4" />
+            Print/PDF
+          </Button>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-4 print-area">
           {/* Compact Input Section */}
           <Card className="border-2 hover:border-primary/50 transition-colors">
             <CardContent className="pt-4 space-y-3">
@@ -224,7 +255,7 @@ const TinctureCalculator = () => {
                 {ingredients.map((ingredient, index) => (
                   <div
                     key={ingredient.name}
-                    className={`grid grid-cols-[auto_1fr_auto] gap-3 items-center p-2 rounded border transition-all ${
+                    className={`flex items-center gap-2 p-2 rounded border transition-all ${
                       ingredient.enabled
                         ? "bg-background border-primary/30"
                         : "bg-muted/30 border-border opacity-60"
@@ -234,29 +265,31 @@ const TinctureCalculator = () => {
                       checked={ingredient.enabled}
                       onCheckedChange={() => handleToggleIngredient(index)}
                       id={`ingredient-${index}`}
+                      className="flex-shrink-0"
                     />
                     <Label
                       htmlFor={`ingredient-${index}`}
-                      className="text-sm font-medium cursor-pointer"
+                      className="text-sm font-medium cursor-pointer flex-1 min-w-0"
                     >
                       {ingredient.name}
                     </Label>
                     
-                    <div className="flex items-center gap-2 justify-end">
+                    <div className="flex items-center gap-2 flex-shrink-0">
                       <Input
                         type="number"
                         value={Math.round(ingredient.percentage)}
                         onChange={(e) => handlePercentageChange(index, e.target.value)}
                         disabled={!ingredient.enabled}
-                        className={`w-16 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
+                        className={`w-14 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
                         min="0"
                         max="100"
                         step="1"
                       />
-                      <span className="text-xs text-muted-foreground w-6 text-right">%</span>
-                      <span className="text-sm font-semibold text-primary w-24 text-right">
-                        {convertVolume((totalVolume * ingredient.percentage) / 100).toFixed(2)} {volumeUnit}
+                      <span className="text-xs text-muted-foreground w-4 text-center flex-shrink-0">%</span>
+                      <span className="text-sm font-semibold text-primary w-[72px] text-right flex-shrink-0">
+                        {convertVolume((totalVolume * ingredient.percentage) / 100).toFixed(2)}
                       </span>
+                      <span className="text-xs text-muted-foreground w-8 text-left flex-shrink-0">{volumeUnit}</span>
                     </div>
                   </div>
                 ))}
