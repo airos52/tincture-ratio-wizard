@@ -33,7 +33,6 @@ const TinctureCalculator = () => {
     { name: "Glycerin", enabled: false, percentage: 0, locked: false },
     { name: "Vinegar", enabled: false, percentage: 0, locked: false },
     { name: "Honey", enabled: false, percentage: 0, locked: false },
-    { name: "Oil", enabled: false, percentage: 0, locked: false },
   ]);
 
   const getRatioValue = (ratio: Ratio): number => {
@@ -159,7 +158,6 @@ const TinctureCalculator = () => {
                     type="number"
                     value={herbWeight}
                     onChange={(e) => setHerbWeight(e.target.value)}
-                    placeholder="67"
                     className="w-24"
                   />
                 </div>
@@ -244,18 +242,18 @@ const TinctureCalculator = () => {
                       {ingredient.name}
                     </Label>
                     
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 justify-end">
                       <Input
                         type="number"
                         value={Math.round(ingredient.percentage)}
                         onChange={(e) => handlePercentageChange(index, e.target.value)}
                         disabled={!ingredient.enabled}
-                        className={`w-16 h-8 text-sm ${ingredient.locked ? "font-bold" : ""}`}
+                        className={`w-16 h-8 text-sm text-right ${ingredient.locked ? "font-bold" : ""}`}
                         min="0"
                         max="100"
                         step="1"
                       />
-                      <span className="text-xs text-muted-foreground w-6">%</span>
+                      <span className="text-xs text-muted-foreground w-6 text-right">%</span>
                       <span className="text-sm font-semibold text-primary w-24 text-right">
                         {convertVolume((totalVolume * ingredient.percentage) / 100).toFixed(2)} {volumeUnit}
                       </span>
