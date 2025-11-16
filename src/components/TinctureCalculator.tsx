@@ -8,6 +8,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertCircle, Droplets } from "lucide-react";
 
 type WeightUnit = "g" | "oz";
+type VolumeUnit = "mL" | "fl oz";
 type Ratio = "1:1.5" | "1:2" | "1:3" | "1:4" | "1:5" | "1:6" | "1:7" | "1:8" | "1:9" | "1:10" | "1:11" | "1:12";
 
 interface Ingredient {
@@ -19,11 +20,13 @@ interface Ingredient {
 
 const RATIOS: Ratio[] = ["1:1.5", "1:2", "1:3", "1:4", "1:5", "1:6", "1:7", "1:8", "1:9", "1:10", "1:11", "1:12"];
 const OZ_TO_GRAMS = 28.3495;
+const ML_TO_FLOZ = 0.033814;
 
 const TinctureCalculator = () => {
   const [ratio, setRatio] = useState<Ratio>("1:5");
   const [herbWeight, setHerbWeight] = useState<string>("");
   const [weightUnit, setWeightUnit] = useState<WeightUnit>("g");
+  const [volumeUnit, setVolumeUnit] = useState<VolumeUnit>("mL");
   const [ingredients, setIngredients] = useState<Ingredient[]>([
     { name: "Alcohol", enabled: true, percentage: 100, locked: false },
     { name: "Water", enabled: false, percentage: 0, locked: false },
@@ -54,7 +57,17 @@ const TinctureCalculator = () => {
 
   const redistributePercentages = (changedIndex: number, newPercentage: number) => {
     const updatedIngredients = [...ingredients];
-    updatedIngredients[changedIndex].percentage = newPercentage;
+    
+    // Calculate other locked ingredients' total (excluding the one being changed)
+    const otherLockedTotal = updatedIngredients
+      .filter((ing, idx) => ing.enabled && ing.locked && idx !== changedIndex)
+      .reduce((sum, ing) => sum + ing.percentage, 0);
+    
+    // Cap the new percentage to not exceed 100% with other locked ingredients
+    const maxAllowed = 100 - otherLockedTotal;
+    const cappedPercentage = Math.min(Math.max(0, newPercentage), maxAllowed);
+    
+    updatedIngredients[changedIndex].percentage = cappedPercentage;
     updatedIngredients[changedIndex].locked = true;
 
     const enabledIngredients = updatedIngredients.filter(ing => ing.enabled);
@@ -65,7 +78,7 @@ const TinctureCalculator = () => {
     const remaining = 100 - lockedTotal;
     const unlockedIngredients = enabledIngredients.filter(ing => !ing.locked);
 
-    if (unlockedIngredients.length > 0 && remaining >= 0) {
+    if (unlockedIngredients.length > 0) {
       const perIngredient = remaining / unlockedIngredients.length;
       updatedIngredients.forEach((ing, idx) => {
         if (ing.enabled && !ing.locked) {
@@ -117,6 +130,10 @@ const TinctureCalculator = () => {
   const totalVolume = getTotalVolume();
   const totalPercentage = getTotalPercentage();
   const hasEnabledIngredients = ingredients.some(ing => ing.enabled);
+  
+  const convertVolume = (mL: number): number => {
+    return volumeUnit === "fl oz" ? mL * ML_TO_FLOZ : mL;
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-background via-secondary/20 to-background p-4">
@@ -186,11 +203,22 @@ const TinctureCalculator = () => {
           {/* Results Card */}
           <Card className="border-2 border-primary bg-primary/5">
             <CardHeader className="pb-3">
-              <CardTitle className="text-lg">Total Volume</CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg">Total Volume</CardTitle>
+                <Select value={volumeUnit} onValueChange={(value: VolumeUnit) => setVolumeUnit(value)}>
+                  <SelectTrigger className="w-24 h-8">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="mL">mL</SelectItem>
+                    <SelectItem value="fl oz">fl oz</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="text-3xl font-bold text-primary">
-                {totalVolume.toFixed(2)} mL
+                {convertVolume(totalVolume).toFixed(2)} {volumeUnit}
               </div>
 
               <div className="border-t border-border pt-3">
@@ -228,8 +256,8 @@ const TinctureCalculator = () => {
                         step="1"
                       />
                       <span className="text-xs text-muted-foreground w-6">%</span>
-                      <span className="text-sm font-semibold text-primary w-20 text-right">
-                        {((totalVolume * ingredient.percentage) / 100).toFixed(1)} mL
+                      <span className="text-sm font-semibold text-primary w-24 text-right">
+                        {convertVolume((totalVolume * ingredient.percentage) / 100).toFixed(2)} {volumeUnit}
                       </span>
                     </div>
                   </div>
