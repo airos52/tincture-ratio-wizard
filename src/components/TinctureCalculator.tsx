@@ -280,7 +280,7 @@ const TinctureCalculator = () => {
                         value={Math.round(ingredient.percentage)}
                         onChange={(e) => handlePercentageChange(index, e.target.value)}
                         disabled={!ingredient.enabled}
-                        className={`w-14 h-8 text-sm text-right flex-shrink-0 ${ingredient.locked ? "font-bold" : ""}`}
+                        className={`w-14 h-8 text-sm text-right flex-shrink-0 [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none ${ingredient.locked ? "font-bold" : ""}`}
                         min="0"
                         max="100"
                         step="1"
